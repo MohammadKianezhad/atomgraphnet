@@ -50,7 +50,7 @@ stages = [
     ("Reference MD", ["LAMMPS, Ni-Al EAM, 300 K", "tension, compression, shear", "≈400 increments per path"]),
     ("Thermal smoothing", ["path-weighted moving average", "removes atomic vibration", "keeps slip events sharp"]),
     ("Atoms as a graph", ["bonds < 3.5 Å, periodic cell", "33 node and 4 edge features", "structure class per atom"]),
-    ("Mixture-of-experts GNN", ["encoder, 15 processor layers,", "decoder; experts chosen by", "structure class (below)"]),
+    ("Mixture-of-experts GNN", ["encoder, 15 processor layers,", "decoder; experts chosen by", "structure class (zoom below)"]),
     ("Autoregressive rollout", ["predicts all displacements", "for the next increment, feeds", "them back; repeats to the end"]),
 ]
 sw, sg, sy, sh = 2.86, 0.22, 4.92, 1.72
@@ -60,7 +60,7 @@ for i, (title, lines) in enumerate(stages):
     box(x, sy, sw, sh, fc="#EEF3FA" if hl else PANEL, ec=ACCENT if hl else RULE, lw=1.8 if hl else 1.2)
     ax.add_patch(plt.Circle((x + 0.34, sy + sh - 0.34), 0.19, color=ACCENT, zorder=4))
     text(x + 0.34, sy + sh - 0.345, str(i + 1), 11, "white", "bold", ha="center")
-    text(x + 0.64, sy + sh - 0.34, title, 12.5, weight="bold")
+    text(x + 0.64, sy + sh - 0.34, title, 12.5 if len(title) < 21 else 11.0, weight="bold")
     for k, line in enumerate(lines):
         text(x + 0.2, sy + sh - 0.82 - 0.29 * k, line, 10.5, MUTED)
     if i < 4:
@@ -69,13 +69,14 @@ for i, (title, lines) in enumerate(stages):
 
 # connector from stage 4 to the layer panel
 x4 = 0.45 + 3 * (sw + sg) + sw / 2
-arrow(x4, sy - 0.02, x4, 4.55, color=ACCENT, lw=1.2, style="-", ls=(0, (3, 3)))
+xz = 0.45 + 10.15 - 0.9   # lands on the processor-layer panel
+ax.plot([x4, x4, xz, xz], [sy - 0.02, 4.74, 4.74, 4.58], color=ACCENT, lw=1.3, ls=(0, (3, 3)), zorder=2)
+arrow(xz, 4.62, xz, 4.56, color=ACCENT, lw=1.3, ms=12)
 
 # ----------------------------------------------------------------------------- processor layer
 px, py, pw, ph = 0.45, 0.35, 10.15, 4.2
 box(px, py, pw, ph, fc="white", ec=RULE)
-ax.plot([x4, x4], [4.55, py + ph], color=ACCENT, lw=1.2, ls=(0, (3, 3)), zorder=2)
-text(px + 0.3, py + ph - 0.35, "One processor layer (repeated 15 times)", 13, weight="bold")
+text(px + 0.3, py + ph - 0.35, "Inside step 4: one processor layer (repeated 15 times)", 13, weight="bold")
 text(px + 0.3, py + ph - 0.72, "Each bond and each atom is updated by the expert that matches the local structure "
      "of the atoms involved.", 10.5, MUTED)
 

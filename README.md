@@ -81,6 +81,22 @@ deformation gradient with `F_xx = 1 + 0.025 i`, `F_yy = 1 + 0.025 j` and
 whose weights follow the distance travelled by each atom, which removes thermal vibration but
 keeps sudden jumps such as a passing dislocation sharp.
 
+## Rollout against MD
+
+<p align="center">
+  <img src="docs/gnn_vs_md.png" width="100%" alt="Autoregressive rollouts of AtomGraphNet compared with the reference MD: atoms coloured by non-affine displacement through the first slip event in MD and in the rollout, a parity plot of per-atom displacements, and the position error along two rollouts">
+</p>
+<p align="center"><sub>Model with node and edge experts on the load path above, fed only its own predictions
+between the start frame and the frames shown. The predicted frames were saved with Gaussian jitter of
+0.09 Å per coordinate (used for the stress evaluation), which alone contributes 0.16 Å to the RMS error.</sub></p>
+
+Rolled out from the undeformed cell, the model follows the elastic part of the path for 29 steps
+with no growth in error. Restarted from the MD frame at increment 170, just before the first slip,
+it reproduces the slip bands and the recovered lattice: 17% of the atoms move more than 1 Å off the
+homogeneous deformation, and the predicted displacements match MD with a correlation of 0.96. The
+error grows once a later event starts that the rollout does not reproduce (the first slip when
+starting from the undeformed cell, the second one near increment 265 when starting from 170).
+
 ## Installation
 
 ```bash
