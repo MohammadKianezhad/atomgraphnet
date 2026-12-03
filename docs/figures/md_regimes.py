@@ -52,7 +52,7 @@ else:
 fig = plt.figure(figsize=(16, 8.2))
 fig.text(0.03, 0.955, "Reference simulation: one load path", fontsize=17, fontweight="bold", color=INK)
 fig.text(0.03, 0.915, "4,000-atom aluminium cell at 300 K under combined tension and shear "
-         "(F_yy = 1.2, F_xy = F_yx = 0.2 at the end), 400 increments", fontsize=11.5, color=MUTED)
+         "(F_yy = 1.2 and simple shear F_xy = 0.2 at the end), 400 increments", fontsize=11.5, color=MUTED)
 
 
 def atoms(ax, snap, title, subtitle):

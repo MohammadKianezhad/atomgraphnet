@@ -3,7 +3,7 @@
 A periodic fcc cell of the last element in ``elements`` (aluminium in the default
 configuration) is relaxed (energy minimisation with box relaxation, then NPT at the
 target temperature). Every load case then deforms the relaxed cell along its own path: the
-total deformation gradient is split into increments whose size decays geometrically, each
+total deformation gradient is split into equal increments (optionally decaying in size), each
 increment is applied with ``fix deform`` under ``nvt/sllod`` at a fixed strain rate, and the
 atoms are written after every increment.
 """
@@ -32,7 +32,7 @@ class MDConfig:
     relax_steps: int = 30000
     strain_rate: float = 0.002  # 1/ps
     strain_per_increment: float = 5e-4
-    decay: float = 0.99
+    decay: float = 1.0
     seed: int = 4928459
 
 

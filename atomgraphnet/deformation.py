@@ -12,13 +12,13 @@ def load_case_gradient(case, max_increment, num_steps) -> np.ndarray:
     """Total deformation gradient of load case ``(i, j, k)``.
 
     The grid spans ``F_xx = 1 + i * dFxx / nxx``, ``F_yy = 1 + j * dFyy / nyy`` and
-    ``F_xy = F_yx = k * dFxy / nxy`` (symmetric in-plane shear; ``F_zz = 1``).
+    ``F_xy = k * dFxy / nxy`` (simple shear: ``x`` moves with ``y``, ``F_yx = 0``; ``F_zz = 1``).
     """
     (i, j, k), (dxx, dyy, dxy), (nxx, nyy, nxy) = case, max_increment, num_steps
     F = np.eye(3)
     F[0, 0] += i * dxx / nxx
     F[1, 1] += j * dyy / nyy
-    F[0, 1] = F[1, 0] = k * dxy / nxy
+    F[0, 1] = k * dxy / nxy
     return F
 
 
@@ -33,11 +33,12 @@ def increment_gradient(F: np.ndarray, n: int) -> np.ndarray:
     return np.real(expm(logm(F) / n))
 
 
-def decaying_increments(F: np.ndarray, n: int, decay: float = 0.99) -> list[np.ndarray]:
-    """Split ``F`` into ``n`` increments whose size decays geometrically.
+def decaying_increments(F: np.ndarray, n: int, decay: float = 1.0) -> list[np.ndarray]:
+    """Split ``F`` into ``n`` increments whose logarithmic size scales as ``decay**t``.
 
-    Large early steps reach the interesting part of the loading path quickly, while late steps
-    stay small enough to resolve defect nucleation.
+    ``decay = 1`` gives ``n`` equal increments ``dF = F**(1/n)``, the schedule of the reference
+    data. ``decay < 1`` makes early steps larger and late steps smaller, so that the end of the
+    path, where defects nucleate, is resolved more finely.
     """
     weights = decay ** np.arange(n)
     weights /= weights.sum()
@@ -53,7 +54,12 @@ def accumulated_gradients(increments) -> list[np.ndarray]:
     return out
 
 
-def load_cases(num_steps, symmetric: bool = False):
-    """All load cases on the grid, without the undeformed case."""
-    ranges = [range(-n if symmetric else 0, n + 1) for n in num_steps]
+def load_cases(num_steps, symmetric=False):
+    """All load cases on the grid, without the undeformed case.
+
+    ``symmetric`` (one flag, or one per component) adds the negative indices: compression for
+    ``i, j`` and negative shear for ``k``.
+    """
+    flags = symmetric if isinstance(symmetric, (list, tuple)) else [symmetric] * len(num_steps)
+    ranges = [range(-n if s else 0, n + 1) for n, s in zip(num_steps, flags)]
     return [c for c in itertools.product(*ranges) if any(c)]

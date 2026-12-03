@@ -33,7 +33,7 @@ class SamplingConfig:
     event_margin: int = 9
     noise_std: float = 0.0
     csp_thresholds: tuple = (0.25, 1.0)
-    decay: float = 0.99
+    decay: float = 1.0
     strain_per_increment: float = 5e-4
 
 

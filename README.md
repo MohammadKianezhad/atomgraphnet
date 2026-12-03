@@ -75,8 +75,10 @@ structure class that routes them to an expert; the classes change exactly where 
 **Reference simulations.** A periodic 10×10×10 fcc aluminium cell (4,000 atoms; the Al element of the Ni-Al EAM potential) is
 relaxed by energy minimisation and 30,000 NPT steps at 300 K. Each load case prescribes a total
 deformation gradient with `F_xx = 1 + 0.025 i`, `F_yy = 1 + 0.025 j` and
-`F_xy = F_yx = 0.025 k` for `i, j, k ∈ {0, …, 8}`. The path is split into increments of at most
-5·10⁻⁴ strain whose size decays geometrically (factor 0.99), applied with `fix deform` under
+`F_xy = 0.025 k` (simple shear) for `i ∈ {0, …, 8}` and `j, k ∈ {−8, …, 8}`, which gives 2,600 load
+paths that combine tension, compression and shear. Each path is split into `n` equal increments
+`dF = F^(1/n)`, with `n` chosen so that no component changes by more than 5·10⁻⁴ per increment
+(at most 400), applied with `fix deform` under
 `nvt/sllod` at a strain rate of 0.002 ps⁻¹. Trajectories are smoothed with a moving average
 whose weights follow the distance travelled by each atom, which removes thermal vibration but
 keeps sudden jumps such as a passing dislocation sharp.
@@ -94,10 +96,13 @@ coordinate in place of thermal vibration, so that their stress can be compared w
 
 Fed only its own predictions for 36-43 steps, the network follows the whole response of the cell: the
 elastic rise, the stress drop at the first slip event, hardening, the sudden failure at 13-14% strain and the
-residual stress after it. The stress has R² = 0.996 against MD over all components of both paths, and the
-strain at failure is off by at most 0.3%. The defects are where MD puts them: the same slip planes appear at
-the same strain, and the share of defect atoms follows MD through nucleation, the partial recovery near 12%
-strain and failure.
+residual stress after it. The normal stresses have R² ≥ 0.986 against MD on both paths, and the RMS
+error over all three components is 0.20 GPa, against a peak of 9.3 GPa. The shear stress stays below 1 GPa in MD on
+these paths and is tracked less closely (R² of 0.41 and 0.76). Failure falls between the same two
+saved frames as in MD, 0.3-0.4% of strain apart. The defects are where MD puts them: the same slip planes
+appear at the same strain, the share of defect atoms follows MD through nucleation, the partial recovery near
+12% strain and failure (slightly below MD afterwards), and the void that opens at failure is as large as in
+MD: at the end of path 1, 9.3% of the cell lies more than 2.5 Å from any atom in the rollout and 9.5% in MD.
 
 <p align="center">
   <img src="docs/gnn_new_paths.png" width="100%" alt="Rollouts of the same model on six load paths that were not in its training set, compared with MD">

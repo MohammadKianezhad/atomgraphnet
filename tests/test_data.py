@@ -14,7 +14,7 @@ from test_model import random_graph
 
 def test_increments_compose_to_total():
     F = load_case_gradient((3, -2, 4), (0.2, 0.2, 0.2), (8, 8, 8))
-    assert F[0, 1] == F[1, 0]
+    assert F[0, 1] == 0.1 and F[1, 0] == 0.0
     n = num_increments(F)
     assert n == round(0.1 / 5e-4)
     total = accumulated_gradients(decaying_increments(F, n))[-1]
@@ -24,6 +24,15 @@ def test_increments_compose_to_total():
 def test_load_cases():
     assert len(load_cases((2, 2, 2))) == 26
     assert len(load_cases((1, 1, 1), symmetric=True)) == 26
+    assert len(load_cases((8, 8, 8), symmetric=[False, True, True])) == 9 * 17 * 17 - 1
+
+
+def test_equal_increments():
+    F = load_case_gradient((5, 3, 6), (0.2, 0.2, 0.2), (8, 8, 8))
+    n = num_increments(F)
+    acc = accumulated_gradients(decaying_increments(F, n))
+    assert n == 300
+    np.testing.assert_allclose(acc[200][[0, 1, 0], [0, 1, 1]], [1.08169, 1.04939, 0.09688], atol=1e-5)  # MD record
 
 
 def test_random_frames():

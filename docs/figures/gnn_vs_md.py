@@ -33,7 +33,7 @@ TRAINED = ["X3_Y7_XY-8", "X3_Y7_XY-7", "X3_Y7_XY-6"]
 PATHS = ["X3_Y7_XY-8", "X3_Y7_XY-6"]                      # the two training paths that were rolled out
 NEW = ["X3_Y4_XY0", "X3_Y6_XY-8", "X3_Y7_XY-4", "X3_Y7_XY-5", "X3_Y7_XY5", "X3_Y7_XY8"]
 SNAPS = [165, 307, 330, 347]                              # increments of path 1 drawn in panel b
-CSP_DEFECT = 4.0                                          # A^2: slip planes, stacking faults, surfaces
+CSP_DEFECT = 4.0                                          # A^2: slip planes, stacking faults, void surfaces
 COMP = [("σ_yy", 1, ACCENT), ("σ_xx", 0, "#D08C1F"), ("σ_xy", 3, "#2E8B6E")]
 setup()
 eam = EAM(potential)
@@ -142,18 +142,17 @@ handles = [Line2D([], [], color=MUTED, lw=1.6, label="reference MD"),
 fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.715, 0.855), ncol=2, frameon=False, fontsize=10.5)
 
 # headline numbers
-gnn = np.concatenate([np.concatenate([R[:, [1, 2, 4]] for R, *_ in summary])])
+normal_r2 = min(r2(R[:, 1 + c], m[:, c]) for R, m, *_ in summary for c in (0, 1))
+gnn = np.concatenate([R[:, [1, 2, 4]] for R, *_ in summary])
 ref = np.concatenate([m[:, [0, 1, 3]] for _, m, *_ in summary])
 rmse = np.sqrt(((gnn - ref) ** 2).mean())
-peaks = [(m[:, 1].max(), R[:, 2].max()) for R, m, *_ in summary]
-fails = []
-for R, m, F, S, t in summary:
-    tm, tg = failure(np.arange(1, len(S) + 1), S[:, 1]), failure(t, R[:, 2])
-    fails.append(100 * abs(F[tg - 1, 1] - F[tm - 1, 1]))
+peak = max(S[:, 1].max() for *_, S, _ in summary)
+# failure is located at the rollout's frames, so compare with MD sampled at the same increments
+same_step = all(failure(t, R[:, 2]) == failure(t, m[:, 1]) for R, m, F, S, t in summary)
 facts = [
-    (f"R² = {r2(gnn.ravel(), ref.ravel()):.3f}", "all stress components,\nboth paths"),
-    (f"{rmse:.2f} GPa", f"RMS stress error; peak\nstress is {max(p[0] for p in peaks):.1f} GPa"),
-    (f"≤ {max(fails):.1f}%", "error in the strain at\nwhich the cell fails"),
+    (f"R² ≥ {normal_r2:.3f}", "normal stresses σ_xx and\nσ_yy, both paths"),
+    (f"{rmse:.2f} GPa", f"RMS error, all three\ncomponents; MD σ_yy\npeaks at {peak:.1f} GPa"),
+    ("same step" if same_step else "different step", "failure falls between the\nsame two frames as in MD"),
     (f"{max(len(R) for R, *_ in summary)} steps", "autoregressive, no MD\ninput after the first frame"),
 ]
 for k, (big, small) in enumerate(facts):
@@ -162,8 +161,8 @@ for k, (big, small) in enumerate(facts):
     fig.text(0.858, y, small, fontsize=9.8, color=MUTED, va="center", linespacing=1.25)
 
 # --- b: atomic structure along path 1
-fig.text(0.03, 0.445, "b   The same defects at the same places: atoms with centrosymmetry above "
-         f"{CSP_DEFECT:.0f} Å² along path 1 (slip planes, stacking faults, crack surfaces)",
+fig.text(0.03, 0.445, "b   Atoms with centrosymmetry above "
+         f"{CSP_DEFECT:.0f} Å² along path 1: slip planes, stacking faults and the surfaces of the void that opens at failure",
          fontsize=12.5, fontweight="bold", color=INK)
 case = PATHS[0]
 md_dir, gnn_dir = (os.path.join(data_dir, case, x) for x in ("md", "gnn"))
@@ -206,7 +205,7 @@ ax.plot(e, 100 * R[:, 14], color=MUTED, lw=1.6, label="reference MD")
 ax.plot(e, 100 * R[:, 7], "o", ms=4.6, mfc=ACCENT, mec="white", mew=0.7, label="AtomGraphNet")
 ax.set_xlabel("strain ε_yy = F_yy − 1 (%)")
 ax.set_ylabel("atoms in defects (%)")
-ax.set_title("Share of defect atoms along path 1", fontsize=10, color=MUTED, loc="left")
+ax.set_title("Defect atoms along path 1, at the rollout's increments", fontsize=10, color=MUTED, loc="left")
 ax.grid(axis="y", color=RULE, lw=0.6)
 ax.legend(frameon=False, fontsize=9.5, loc="upper left")
 ax.set_xlim(0, e[-1] + 0.5)

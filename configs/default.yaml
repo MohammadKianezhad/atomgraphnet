@@ -16,12 +16,12 @@ md:
   relax_steps: 30000
   strain_rate: 0.002
   strain_per_increment: 5.0e-4
-  decay: 0.99
+  decay: 1.0                   # 1: equal increments F^(1/n); < 1: larger early steps
 
 loading:                       # load case (i, j, k): F_xx = 1 + i*0.2/8, F_yy = 1 + j*0.2/8, F_xy = k*0.2/8
   max_increment: [0.2, 0.2, 0.2]
   num_steps: [8, 8, 8]
-  symmetric: false             # true also includes compression and negative shear
+  symmetric: [false, true, true]  # per component, also negative indices: i in 0..8, j and k in -8..8 (2,600 cases)
 
 smoothing:
   window: 100
