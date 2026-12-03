@@ -6,7 +6,7 @@ at the next one, it predicts every atom's displacement. Applied step by step, it
 entire molecular dynamics (MD) loading path at a fraction of the cost of the simulation.
 
 <p align="center">
-  <img src="docs/overview.jpg" width="820" alt="Atoms as a graph, a router sending each atom to one of three expert networks, and an autoregressive rollout">
+  <img src="docs/overview.png" width="100%" alt="AtomGraphNet pipeline: reference MD, thermal smoothing, graph construction, mixture-of-experts graph network and autoregressive rollout, with one processor layer and the training recipe shown in detail">
 </p>
 
 The repository contains the full pipeline: reference MD with LAMMPS, removal of thermal noise,
@@ -64,7 +64,13 @@ around the first dislocation (found with OVITO's dislocation analysis), because 
 are short but set the stress response. Input positions are perturbed with a random walk
 (standard deviation 0.03 Å at the end of a walk) and the targets are measured from the perturbed
 positions, which teaches the network to pull a drifted configuration back towards the true path
-and keeps long rollouts stable.
+and helps keep long rollouts on track.
+
+<p align="center">
+  <img src="docs/md_regimes.png" width="100%" alt="One reference load path: raw and smoothed atoms at the first slip event, and the stress response with the fraction of crystalline, distorted and defect atoms along the path">
+</p>
+<p align="center"><sub>One of the 2,600 reference load paths (MD data, not model output). Atoms are coloured by the
+structure class that routes them to an expert; the classes change exactly where the stress drops.</sub></p>
 
 **Reference simulations.** A periodic 10×10×10 fcc cell (4,000 atoms, Ni-Al EAM potential) is
 relaxed by energy minimisation and 30,000 NPT steps at 300 K. Each load case prescribes a total
@@ -164,6 +170,7 @@ atomgraphnet/
   rollout.py        autoregressive rollout, stress of predicted frames
   cli.py            command-line interface
 configs/            run configuration
+docs/figures/       scripts that draw the figures in this README
 slurm/              example batch scripts
 tests/              unit tests and an end-to-end test on a synthetic trajectory
 ```
