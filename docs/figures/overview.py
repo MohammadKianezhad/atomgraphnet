@@ -47,7 +47,7 @@ for i, (big, small) in enumerate(stats):
 
 # ----------------------------------------------------------------------------- pipeline
 stages = [
-    ("Reference MD", ["LAMMPS, Ni-Al EAM, 300 K", "tension, compression, shear", "≈400 increments per path"]),
+    ("Reference MD", ["LAMMPS, aluminium (EAM), 300 K", "tension, compression, shear", "≈400 increments per path"]),
     ("Thermal smoothing", ["path-weighted moving average", "removes atomic vibration", "keeps slip events sharp"]),
     ("Atoms as a graph", ["bonds < 3.5 Å, periodic cell", "33 node and 4 edge features", "structure class per atom"]),
     ("Mixture-of-experts GNN", ["encoder, 15 processor layers,", "decoder; experts chosen by", "structure class (zoom below)"]),

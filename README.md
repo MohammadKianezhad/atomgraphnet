@@ -72,7 +72,7 @@ and helps keep long rollouts on track.
 <p align="center"><sub>One of the 2,600 reference load paths (MD data, not model output). Atoms are coloured by the
 structure class that routes them to an expert; the classes change exactly where the stress drops.</sub></p>
 
-**Reference simulations.** A periodic 10×10×10 fcc cell (4,000 atoms, Ni-Al EAM potential) is
+**Reference simulations.** A periodic 10×10×10 fcc aluminium cell (4,000 atoms; the Al element of the Ni-Al EAM potential) is
 relaxed by energy minimisation and 30,000 NPT steps at 300 K. Each load case prescribes a total
 deformation gradient with `F_xx = 1 + 0.025 i`, `F_yy = 1 + 0.025 j` and
 `F_xy = F_yx = 0.025 k` for `i, j, k ∈ {0, …, 8}`. The path is split into increments of at most
@@ -84,18 +84,30 @@ keeps sudden jumps such as a passing dislocation sharp.
 ## Rollout against MD
 
 <p align="center">
-  <img src="docs/gnn_vs_md.png" width="100%" alt="Autoregressive rollouts of AtomGraphNet compared with the reference MD: atoms coloured by non-affine displacement through the first slip event in MD and in the rollout, a parity plot of per-atom displacements, and the position error along two rollouts">
+  <img src="docs/gnn_vs_md.png" width="100%" alt="Autoregressive rollouts compared with the reference MD: stress-strain curves of two load paths from the undeformed cell to past failure, snapshots of the defect atoms in MD and in the rollout at four strains, and the share of defect atoms along the path">
 </p>
-<p align="center"><sub>Model with node and edge experts on the load path above, fed only its own predictions
-between the start frame and the frames shown. The predicted frames were saved with Gaussian jitter of
-0.09 Å per coordinate (used for the stress evaluation), which alone contributes 0.16 Å to the RMS error.</sub></p>
+<p align="center"><sub>Rollouts of an earlier, compact version of the network (3 message-passing layers, hidden size 128,
+no experts or structure classes) trained on three load paths of a 1,372-atom aluminium cell. Both paths shown are
+training paths. The network receives only the undeformed cell and the prescribed cell shape, and its own predicted
+positions are fed back at every step. The predicted frames were saved with 0.08-0.10 Å of Gaussian noise per
+coordinate in place of thermal vibration, so that their stress can be compared with the stress of the raw MD frames.</sub></p>
 
-Rolled out from the undeformed cell, the model follows the elastic part of the path for 29 steps
-with no growth in error. Restarted from the MD frame at increment 170, just before the first slip,
-it reproduces the slip bands and the recovered lattice: 17% of the atoms move more than 1 Å off the
-homogeneous deformation, and the predicted displacements match MD with a correlation of 0.96. The
-error grows once a later event starts that the rollout does not reproduce (the first slip when
-starting from the undeformed cell, the second one near increment 265 when starting from 170).
+Fed only its own predictions for 36-43 steps, the network follows the whole response of the cell: the
+elastic rise, the stress drop at the first slip event, hardening, the sudden failure at 13-14% strain and the
+residual stress after it. The stress has R² = 0.996 against MD over all components of both paths, and the
+strain at failure is off by at most 0.3%. The defects are where MD puts them: the same slip planes appear at
+the same strain, and the share of defect atoms follows MD through nucleation, the partial recovery near 12%
+strain and failure.
+
+<p align="center">
+  <img src="docs/gnn_new_paths.png" width="100%" alt="Rollouts of the same model on six load paths that were not in its training set, compared with MD">
+</p>
+
+On load paths it was not trained on, the same model still follows elastic loading, slip and hardening. When the
+applied shear is smaller than in training, the cell fails 0.7-1.7% of strain too early; when the shear changes
+sign, the predicted stress keeps rising where MD fails. The figures are drawn by
+[`docs/figures/gnn_vs_md.py`](docs/figures/gnn_vs_md.py), which computes the virial stress of every frame with
+the EAM potential ([`docs/figures/eam_stress.py`](docs/figures/eam_stress.py)).
 
 ## Installation
 

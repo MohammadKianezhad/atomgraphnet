@@ -1,6 +1,7 @@
 """Reference MD trajectories with LAMMPS (requires the LAMMPS Python module).
 
-A periodic Ni-Al fcc cell is relaxed (energy minimisation with box relaxation, then NPT at the
+A periodic fcc cell of the last element in ``elements`` (aluminium in the default
+configuration) is relaxed (energy minimisation with box relaxation, then NPT at the
 target temperature). Every load case then deforms the relaxed cell along its own path: the
 total deformation gradient is split into increments whose size decays geometrically, each
 increment is applied with ``fix deform`` under ``nvt/sllod`` at a fixed strain rate, and the

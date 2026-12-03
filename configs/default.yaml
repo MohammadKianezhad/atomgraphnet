@@ -1,4 +1,4 @@
-# AtomGraphNet: Ni-Al cell under in-plane loading, mixture-of-experts processor.
+# AtomGraphNet: aluminium cell under in-plane loading, mixture-of-experts processor.
 
 paths:
   md_dir: data/md              # raw LAMMPS trajectories
@@ -7,7 +7,7 @@ paths:
 
 md:
   potential: Mishin-Ni-Al-2009.eam.alloy
-  elements: [Ni, Al]
+  elements: [Ni, Al]           # element names of the potential file; every atom is created as the last one (Al)
   masses: [58.710, 26.982]
   lattice_constant: 4.0478
   cells: 10
