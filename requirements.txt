@@ -1,0 +1,7 @@
+torch>=2.0
+dgl>=1.1
+numpy
+scipy
+pyyaml
+pytest
+# optional: ovito (event detection), lammps Python module (reference MD, stress of predictions)

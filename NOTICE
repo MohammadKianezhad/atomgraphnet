@@ -1,0 +1,15 @@
+AtomGraphNet
+Copyright 2026 Mohammad Kianezhad
+
+This product is licensed under the Apache License, Version 2.0.
+
+The encoder-processor-decoder layout follows MeshGraphNets:
+  T. Pfaff, M. Fortunato, A. Sanchez-Gonzalez, P. W. Battaglia,
+  "Learning Mesh-Based Simulation with Graph Networks", ICLR 2021,
+and its implementation in NVIDIA Modulus
+(https://github.com/NVIDIA/modulus, Copyright NVIDIA Corporation & Affiliates,
+Apache License 2.0).
+
+The reference simulations use LAMMPS (https://www.lammps.org) and the Ni-Al
+embedded-atom potential of G. P. Purja Pun and Y. Mishin, Philosophical
+Magazine 89, 3245 (2009), which is not included in this repository.

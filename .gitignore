@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# data and results
+data/
+runs/
+*.pt
+*.bin
+*.lammpstrj
+*.restart
+*.log
+
+# interatomic potentials are downloaded separately
+*.eam.alloy
+
+.DS_Store

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atomgraphnet"
+version = "1.0.0"
+description = "Graph neural network surrogate for atomistic deformation with mixture-of-experts message passing"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Mohammad Kianezhad" }]
+requires-python = ">=3.9"
+dependencies = [
+    "torch>=2.0",
+    "dgl>=1.1",
+    "numpy",
+    "scipy",
+    "pyyaml",
+]
+keywords = ["graph neural networks", "mixture of experts", "molecular dynamics", "surrogate model"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+events = ["ovito"]
+test = ["pytest"]
+
+[project.scripts]
+atomgraphnet = "atomgraphnet.cli:main"
+
+[project.urls]
+Repository = "https://github.com/MohammadKianezhad/atomgraphnet"
+
+[tool.setuptools.packages.find]
+include = ["atomgraphnet*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

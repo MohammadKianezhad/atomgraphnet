@@ -1,0 +1,84 @@
+# AtomGraphNet: Ni-Al cell under in-plane loading, mixture-of-experts processor.
+
+paths:
+  md_dir: data/md              # raw LAMMPS trajectories
+  smooth_dir: data/smoothed    # trajectories after thermal smoothing
+  dataset_dir: data/dataset    # graph chunks for training
+
+md:
+  potential: Mishin-Ni-Al-2009.eam.alloy
+  elements: [Ni, Al]
+  masses: [58.710, 26.982]
+  lattice_constant: 4.0478
+  cells: 10
+  temperature: 300.0
+  timestep: 0.003
+  relax_steps: 30000
+  strain_rate: 0.002
+  strain_per_increment: 5.0e-4
+  decay: 0.99
+
+loading:                       # load case (i, j, k): F_xx = 1 + i*0.2/8, F_yy = 1 + j*0.2/8, F_xy = k*0.2/8
+  max_increment: [0.2, 0.2, 0.2]
+  num_steps: [8, 8, 8]
+  symmetric: false             # true also includes compression and negative shear
+
+smoothing:
+  window: 100
+  power: 10.0
+
+sampling:
+  cutoff: 3.5
+  min_stride: 3
+  max_stride: 10
+  passes_elastic: 2
+  passes_event: 45
+  event_margin: 9
+  noise_std: 0.03             # random-walk perturbation of input positions (Angstrom)
+  csp_thresholds: [0.25, 1.0]
+
+dataset:
+  max_samples: 21665
+  chunk_size: 2000
+  detect_events: true          # needs OVITO; false walks every trajectory uniformly
+  seed: 0
+
+model:
+  hidden_dim: 128
+  mlp_layers: 2
+  processor_size: 15
+  num_classes: 3
+  moe_nodes: true              # K experts per node update, one per structure class
+  moe_edges: true              # K^2 experts per edge update, one per pair of classes
+  routing: fixed               # fixed | learned
+  prior_scale: 4.0             # learned routing only
+  hard_routing: true           # learned routing only
+  straight_through: true       # learned routing only
+  gate_hidden_layers: 1        # learned routing only
+  gradient_checkpointing: false
+
+loss:
+  class_weights: [1.0, 6.0, 6.0]
+  frame_scale: 2.0
+  strain_weight: 0.01
+  strain_length_scale: 2.0
+
+train:
+  output_dir: runs/moe
+  epochs: 1000
+  batch_size: 12
+  lr: 1.0e-4
+  lr_min: 1.0e-6
+  weight_decay: 1.0e-5
+  amp: true
+  val_size: 500
+  val_interval: 5
+  checkpoint_interval: 5
+  num_workers: 1
+  seed: 0
+
+rollout:
+  checkpoint: runs/moe/checkpoints/best.pt
+  case: [0, 8, 8]
+  stride: 5
+  output_dir: runs/moe/rollout

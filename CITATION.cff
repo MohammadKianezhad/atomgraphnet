@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "AtomGraphNet: Graph Neural Network Surrogate for Atomistic Deformation"
+type: software
+version: 1.0.0
+license: Apache-2.0
+repository-code: "https://github.com/MohammadKianezhad/atomgraphnet"
+authors:
+  - family-names: Kianezhad
+    given-names: Mohammad
+    affiliation: "University of California San Diego"
+keywords:
+  - graph neural networks
+  - mixture of experts
+  - molecular dynamics
+  - surrogate modeling
