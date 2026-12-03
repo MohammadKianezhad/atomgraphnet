@@ -49,9 +49,9 @@ for i, (big, small) in enumerate(stats):
 stages = [
     ("Reference MD", ["LAMMPS, aluminium (EAM), 300 K", "tension, compression, shear", "up to 400 increments per path"]),
     ("Thermal smoothing", ["path-weighted moving average", "removes atomic vibration", "keeps slip events sharp"]),
-    ("Atoms as a graph", ["bonds < 3.5 Å, periodic cell", "33 node and 4 edge features", "structure class per atom"]),
+    ("Atoms as a graph", ["bonds ≤ 3.5 Å, periodic cell", "33 node and 4 edge features", "structure class per atom"]),
     ("Mixture-of-experts GNN", ["encoder, 15 processor layers,", "decoder; experts chosen by", "structure class (zoom below)"]),
-    ("Autoregressive rollout", ["predicts all displacements", "for the next increment, feeds", "them back; repeats to the end"]),
+    ("Autoregressive rollout", ["predicts every displacement a", "few increments ahead, feeds", "it back; repeats to the end"]),
 ]
 sw, sg, sy, sh = 2.86, 0.22, 4.92, 1.72
 for i, (title, lines) in enumerate(stages):
@@ -127,8 +127,8 @@ for k in range(3):
     text(nx0 + 0.5, st - 0.48 - 0.36 * k, f"expert {k + 1}", 9.5, "white" if sel else CLASS_COLORS[k], "bold",
          ha="center")
 text(nx0 + 1.2, st - 0.84, "3 node experts,\none per class", 9.5, MUTED, linespacing=1.3)
-text(nx0, st - 1.68, r"$h_i \leftarrow h_i + N_{c_i}(\Sigma_j\, e_{ij},\ h_i)$", 12.5)
-text(nx0, st - 2.02, "expert of the atom's class, residual", 9.5, MUTED)
+text(nx0, st - 1.63, r"$h_i \leftarrow h_i + N_{c_i}(\Sigma_j\, e_{ji},\ h_i)$", 12.5)
+text(nx0, st - 1.99, "sum over incoming bonds;\nexpert of the atom's class, residual", 9.5, MUTED, linespacing=1.3)
 
 text(px + 0.4, py + 0.25, "Routing is fixed by class by default; a learned gate is optional.", 9.5, MUTED)
 
@@ -138,7 +138,7 @@ box(tx, py, tw, ph, fc="white", ec=RULE)
 text(tx + 0.3, py + ph - 0.35, "Training designed for long rollouts", 13, weight="bold")
 items = [
     ("Random strides", "transitions of 3-9 increments, the step\nsizes the model meets during rollout"),
-    ("Event oversampling", "windows around dislocation nucleation\nwalked 45 times, elastic part twice"),
+    ("Event oversampling", "from the first dislocation until a void\nopens: walked 45 times; elastic part twice"),
     ("Drift correction", "random-walk noise on input positions;\ntargets point back to the true path"),
     ("Physics-aware loss", "non-crystalline atoms weighted 6×, plus\na local Green-Lagrange strain term"),
 ]

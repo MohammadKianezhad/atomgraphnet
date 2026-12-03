@@ -59,9 +59,10 @@ penalises predictions that move atoms by the right amount on average but distort
 
 **Training data.** Each sample is a transition between two frames of a trajectory with a random
 stride of 3 to 9 increments, so the network sees the range of step sizes it meets during
-rollout. Trajectories are walked twice through the elastic part and 45 times through the window
-around the first dislocation (found with OVITO's dislocation analysis), because plastic events
-are short but set the stress response. Input positions are perturbed with a random walk
+rollout. Trajectories are walked twice through the elastic part and 45 times through the plastic
+part, which runs from 9 frames before the first dislocation (found with OVITO's dislocation
+analysis) to 9 frames before the first frame with a void; later frames are not used. Plastic
+events are short but set the stress response. Input positions are perturbed with a random walk
 (standard deviation 0.03 Å at the end of a walk) and the targets are measured from the perturbed
 positions, which teaches the network to pull a drifted configuration back towards the true path
 and helps keep long rollouts on track.
